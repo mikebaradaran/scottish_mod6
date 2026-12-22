@@ -10,21 +10,22 @@ public class Program {
 
 	public static void main(String[] args) {
 		driver = new ChromeDriver();
+		Utils.driver = driver;
 		driver.get("https://www.qa.com/");
 		driver.manage().window().setSize(new Dimension(1299, 816));
 
 		// WebElement element =
 		// driver.findElement(By.cssSelector("#CybotCookiebotDialogBodyButtonAccept"));
-		WebElement element = getElementBySelector("#CybotCookiebotDialogBodyButtonAccept");
+		WebElement element = Utils.getElementBySelector("#CybotCookiebotDialogBodyButtonAccept");
 		element.click();
 
 //		element = driver.findElement(By.name("search"));
-		element = getElementBySelector("[name=search]");
+		element = Utils.getElementBySelector("[name=search]");
 		element.click();
 		element.sendKeys("java" + Keys.ENTER);
 
 //		element = driver.findElement(By.xpath("/html/body/div[1]/div[2]/main/div/div[2]/div[1]/div[1]/div[2]/div[1]/span[1]"));
-		element = getElementByXpath("/html/body/div[1]/div[2]/main/div/div[2]/div[1]/div[1]/div[2]/div[1]/span[1]");
+		element = Utils.getElementByXpath("/html/body/div[1]/div[2]/main/div/div[2]/div[1]/div[1]/div[2]/div[1]/span[1]");
 		String txt = element.getText();
 		System.out.println(txt);
 
@@ -32,7 +33,21 @@ public class Program {
 		 * driver.close() closes the current browser window. 
 		 * driver.quit() ends the entire WebDriver session.
 		 */
+		
+		driver.quit();
 	}
+}
+//==================================================================
+import java.time.Duration;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+public class Utils {
+	static WebDriver driver;
 
 	public static WebElement getElementBySelector(String text) {
 		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
@@ -47,4 +62,39 @@ public class Program {
 		WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(text)));
 		return element;
 	}
+}
+
+
+//======================== In a test class =========================
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.*;
+import org.openqa.selenium.*;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+public class SeleniumDemoTests {
+	static WebDriver driver;
+	
+	@BeforeEach
+	void setUp() throws Exception {
+		driver = new ChromeDriver();
+		Utils.driver = driver;
+		driver.get("https://www.qa.com/");
+		driver.manage().window().setSize(new Dimension(1299, 816));
+	}
+
+	@Test
+	void test1() {
+		WebElement element = Utils.getElementBySelector("#CybotCookiebotDialogBodyButtonAccept");
+		element.click();
+
+		element = Utils.getElementBySelector("[name=search]");
+		element.click();
+		element.sendKeys("java" + Keys.ENTER);
+
+		element = Utils.getElementByXpath("/html/body/div[1]/div[2]/main/div/div[2]/div[1]/div[1]/div[2]/div[1]/span[1]");
+		assertEquals("161", element.getText());
+		driver.quit();
+	}
+
 }
