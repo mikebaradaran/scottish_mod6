@@ -1,0 +1,50 @@
+
+import java.time.Duration;
+import org.openqa.selenium.*;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+public class Program {
+	static WebDriver driver;
+
+	public static void main(String[] args) {
+		driver = new ChromeDriver();
+		driver.get("https://www.qa.com/");
+		driver.manage().window().setSize(new Dimension(1299, 816));
+
+		// WebElement element =
+		// driver.findElement(By.cssSelector("#CybotCookiebotDialogBodyButtonAccept"));
+		WebElement element = getElementBySelector("#CybotCookiebotDialogBodyButtonAccept");
+		element.click();
+
+//		element = driver.findElement(By.name("search"));
+		element = getElementBySelector("[name=search]");
+		element.click();
+		element.sendKeys("java" + Keys.ENTER);
+
+//		element = driver.findElement(By.xpath("/html/body/div[1]/div[2]/main/div/div[2]/div[1]/div[1]/div[2]/div[1]/span[1]"));
+		element = getElementByXpath("/html/body/div[1]/div[2]/main/div/div[2]/div[1]/div[1]/div[2]/div[1]/span[1]");
+		String txt = element.getText();
+		System.out.println(txt);
+
+		/*
+		 * driver.close() closes the current browser window. 
+		 * driver.quit() ends the entire WebDriver session.
+		 */
+	}
+
+	public static WebElement getElementBySelector(String text) {
+		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+		WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(text)));
+		return element;
+	}
+
+	public static WebElement getElementByXpath(String text) {
+		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+		WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(text)));
+		return element;
+	}
+}
